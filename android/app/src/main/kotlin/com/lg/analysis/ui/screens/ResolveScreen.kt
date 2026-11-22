@@ -110,7 +110,6 @@ import com.lg.analysis.ui.components.compactMarkdownTypography
 import com.lg.analysis.ui.items.logoRes
 import com.lg.analysis.ui.resolve.DownloadLinkDialog
 import com.lg.analysis.ui.resolve.ShareDetailScreen
-import com.lg.analysis.ui.viewmodel.BaiduCloudViewModel
 import com.lg.analysis.ui.viewmodel.BookmarkViewModel
 import com.lg.analysis.ui.viewmodel.C139CloudViewModel
 import com.lg.analysis.ui.viewmodel.GuangYaCloudViewModel
@@ -140,8 +139,6 @@ fun ResolveScreen(
     quarkCloudViewModel: QuarkCloudViewModel,
     /** 迅雷网盘云盘浏览 ViewModel（迅雷分享转存目录选择用） */
     xunleiCloudViewModel: XunleiCloudViewModel,
-    /** 百度网盘云盘浏览 ViewModel（百度分享转存目录选择用） */
-    baiduCloudViewModel: BaiduCloudViewModel,
     /** 139 网盘云盘浏览 ViewModel（139 分享转存目录选择用） */
     c139CloudViewModel: C139CloudViewModel,
     /** UC 网盘云盘浏览 ViewModel（UC 分享转存目录选择用） */
@@ -293,7 +290,6 @@ fun ResolveScreen(
             viewModel = viewModel,
             quarkCloudViewModel = quarkCloudViewModel,
             xunleiCloudViewModel = xunleiCloudViewModel,
-            baiduCloudViewModel = baiduCloudViewModel,
             c139CloudViewModel = c139CloudViewModel,
             ucCloudViewModel = ucCloudViewModel,
             pan123CloudViewModel = pan123CloudViewModel,
@@ -853,7 +849,6 @@ private fun platformShortLabel(platform: String): String? = when (platform) {
     "QUARK" -> "夸克"
     "UC" -> "UC"
     "XUNLEI" -> "迅雷"
-    "BAIDU" -> "百度"
     "C139" -> "139"
     "PAN123" -> "123"
     "PAN115" -> "115"

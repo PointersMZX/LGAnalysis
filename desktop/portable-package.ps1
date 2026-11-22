@@ -1,10 +1,11 @@
-﻿# LGAnalysis 免安装打包脚本
-# 输出: <仓库根>elease\LGAnalysis-v<版本>-windows[-win7]\ （带版本号；-Win7 开关出 Win7 兼容版）
+﻿param([switch]$Win7)
+# LGAnalysis 免安装打包脚本
+# 输出: <仓库根>
+elease\LGAnalysis-v<版本>-windows[-win7]\ （带版本号；-Win7 开关出 Win7 兼容版）
 # 注意: 本文件必须保持 UTF-8 带 BOM 编码（PS 5.1 会把无 BOM 的 UTF-8 当 ANSI 解析，中文注释变乱码）
 # 注意: Gradle 会向 stderr 输出无害警告，不要把原生 stderr 当作致命错误处理
 # -Win7：出 Win7 兼容版（JCEF 降到 109 线，Chrome 110 起官方放弃 Win7/8.1；
 # 输出目录与常规版分开：release\LGAnalysis-win7\，exe 名不变仍为 LGAnalysis.exe）
-param([switch]$Win7)
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -242,7 +243,8 @@ Get-Process jcef_helper -ErrorAction SilentlyContinue | Stop-Process -Force -Err
 # 资源管理器/杀软可能短暂占用句柄，删除旧输出目录需重试
 $removed = $false
 for ($i = 1; $i -le 6; $i++) {
-    # jpackage 固定写 desktopelease\LGAnalysis（暂存），暂存目录 + 根 release\ 版本化目录都要先清
+    # jpackage 固定写 desktop
+elease\LGAnalysis（暂存），暂存目录 + 根 release\ 版本化目录都要先清
 $stagingDir = Join-Path $root "release\LGAnalysis"
 $targets = @($outDir, $stagingDir)
 if (($targets | Where-Object { Test-Path $_ }).Count -eq 0) { $removed = $true; break }
@@ -275,7 +277,8 @@ $jpackageExe = Join-Path $JDK "bin\jpackage.exe"
 if ($LASTEXITCODE -ne 0) { throw "jpackage failed with exit $LASTEXITCODE" }
 Remove-Item $runtimeTmp -Recurse -Force -ErrorAction SilentlyContinue
 
-# jpackage 固定产出 desktopelease\LGAnalysis（暂存）；挪到根 release\ 的版本化目录（后续启动器/清理步骤都按 $outDir 走）
+# jpackage 固定产出 desktop
+elease\LGAnalysis（暂存）；挪到根 release\ 的版本化目录（后续启动器/清理步骤都按 $outDir 走）
 Move-Item (Join-Path $root "release\LGAnalysis") $outDir -Force
 Write-Host "[OK] Moved app-image to $outDir" -ForegroundColor Yellow
 

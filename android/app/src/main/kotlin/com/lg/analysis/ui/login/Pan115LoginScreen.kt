@@ -74,7 +74,7 @@ import com.lg.analysis.util.DiagnosticLog
 import kotlinx.coroutines.launch
 
 /**
- * 115 网盘登录页（网页登录方案，与夸克/百度/123 一致）：
+ * 115 网盘登录页（网页登录方案，与夸克/123 一致）：
  * - WebView 打开官网 [Pan115Constants.WEB_LOGIN_URL]，由用户手动登录（扫码/短信/密码都由官网处理）；
  * - 登录成功后 115 把登录态写在 115.com 域的 Cookie 里（UID/CID/SEID/KID，其中 SEID/KID 为 HttpOnly，
  *   Android 的 CookieManager 能读到）；

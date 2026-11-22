@@ -89,7 +89,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.lg.analysis.data.db.BaiduAccountEntity
 import com.lg.analysis.data.db.C139AccountEntity
 import com.lg.analysis.data.db.GuangYaAccountEntity
 import com.lg.analysis.data.db.ILanzouAccountEntity
@@ -105,7 +104,6 @@ import com.lg.analysis.data.network.model.QuotaInfo
 import com.lg.analysis.data.network.video.VideoParsers
 import com.lg.analysis.data.network.video.VideoPlatform
 import com.lg.analysis.data.prefs.SettingsRepository
-import com.lg.analysis.ui.viewmodel.BaiduCloudViewModel
 import com.lg.analysis.ui.viewmodel.C139CloudViewModel
 import com.lg.analysis.ui.viewmodel.DriveQuotaViewModel
 import com.lg.analysis.ui.viewmodel.GuangYaCloudViewModel
@@ -170,7 +168,6 @@ fun DriveScreen(
     quarkAccount: QuarkAccountEntity?,
     ucAccount: UCAccountEntity?,
     xunleiAccount: XunleiAccountEntity?,
-    baiduAccount: BaiduAccountEntity?,
     c139Account: C139AccountEntity?,
     pan123Account: Pan123AccountEntity?,
     pan115Account: Pan115AccountEntity?,
@@ -183,8 +180,6 @@ fun DriveScreen(
     ucCloudViewModel: UCCoudViewModel,
     /** 迅雷网盘云盘浏览 ViewModel */
     xunleiCloudViewModel: XunleiCloudViewModel,
-    /** 百度网盘云盘浏览 ViewModel */
-    baiduCloudViewModel: BaiduCloudViewModel,
     /** 139 网盘云盘浏览 ViewModel */
     c139CloudViewModel: C139CloudViewModel,
     /** 123 云盘浏览 ViewModel */
@@ -208,7 +203,6 @@ fun DriveScreen(
     onDownloadStarted: () -> Unit = {},
     onUCLogin: () -> Unit,
     onXunleiLogin: () -> Unit,
-    onBaiduLogin: () -> Unit,
     onC139Login: () -> Unit,
     onPan123Login: () -> Unit,
     onPan115Login: () -> Unit,
@@ -247,7 +241,6 @@ fun DriveScreen(
     var showQuarkSheet by remember { mutableStateOf(false) }
     var showUCSheet by remember { mutableStateOf(false) }
     var showXunleiSheet by remember { mutableStateOf(false) }
-    var showBaiduSheet by remember { mutableStateOf(false) }
     var showC139Sheet by remember { mutableStateOf(false) }
     var showPan123Sheet by remember { mutableStateOf(false) }
     var showPan115Sheet by remember { mutableStateOf(false) }
@@ -264,8 +257,6 @@ fun DriveScreen(
     var showUCCloud by rememberSaveable { mutableStateOf(false) }
     // 迅雷网盘云盘浏览：网盘 Tab 内切换（非全屏）
     var showXunleiCloud by rememberSaveable { mutableStateOf(false) }
-    // 百度网盘云盘浏览：网盘 Tab 内切换（非全屏）
-    var showBaiduCloud by rememberSaveable { mutableStateOf(false) }
     // 139 网盘云盘浏览：网盘 Tab 内切换（非全屏）
     var showC139Cloud by rememberSaveable { mutableStateOf(false) }
     // 123 云盘浏览：网盘 Tab 内切换（非全屏）
@@ -310,13 +301,6 @@ fun DriveScreen(
         description = xunleiAccount?.nickname ?: "点击登录，支持解析下载",
         avatarText = "迅",
         isLoggedIn = xunleiAccount != null
-    )
-    val baidu = DriveAccount(
-        id = "baidu",
-        name = "百度网盘",
-        description = baiduAccount?.nickname ?: "点击登录，支持解析下载",
-        avatarText = "度",
-        isLoggedIn = baiduAccount != null
     )
     val c139 = DriveAccount(
         id = "c139",
@@ -372,7 +356,6 @@ fun DriveScreen(
     val quarkQuota by driveQuotaViewModel.quarkQuota.collectAsState()
     val ucQuota by driveQuotaViewModel.ucQuota.collectAsState()
     val xunleiQuota by driveQuotaViewModel.xunleiQuota.collectAsState()
-    val baiduQuota by driveQuotaViewModel.baiduQuota.collectAsState()
     val c139Quota by driveQuotaViewModel.c139Quota.collectAsState()
     val pan123Quota by driveQuotaViewModel.pan123Quota.collectAsState()
     val pan115Quota by driveQuotaViewModel.pan115Quota.collectAsState()
@@ -418,18 +401,6 @@ fun DriveScreen(
                 }
             },
             onMoreClick = sheetAction(xunlei.isLoggedIn) { showXunleiSheet = true }
-        ),
-        DriveAccountItem(
-            account = baidu,
-            quota = baiduQuota,
-            onClick = {
-                if (baidu.isLoggedIn) {
-                    showBaiduCloud = true
-                } else {
-                    onBaiduLogin()
-                }
-            },
-            onMoreClick = sheetAction(baidu.isLoggedIn) { showBaiduSheet = true }
         ),
         DriveAccountItem(
             account = c139,
@@ -554,7 +525,6 @@ fun DriveScreen(
         showCloud -> 1
         showUCCloud -> 2
         showXunleiCloud -> 3
-        showBaiduCloud -> 4
         showC139Cloud -> 5
         showPan123Cloud -> 6
         showPan115Cloud -> 7
@@ -565,7 +535,7 @@ fun DriveScreen(
     }
     LaunchedEffect(drivePage) { onSubPageChange(drivePage != 0) }
 
-    // 账号列表 ↔ 夸克云盘 ↔ UC 云盘 ↔ 迅雷云盘 ↔ 百度云盘 ↔ 139 云盘 ↔ 123 云盘：平滑过渡（淡入 + 轻微缩放，不僵硬）
+    // 账号列表 ↔ 夸克云盘 ↔ UC 云盘 ↔ 迅雷云盘 ↔ 139 云盘 ↔ 123 云盘：平滑过渡（淡入 + 轻微缩放，不僵硬）
     AnimatedContent(
         targetState = drivePage,
         transitionSpec = {
@@ -591,12 +561,6 @@ fun DriveScreen(
             viewModel = xunleiCloudViewModel,
             scrollBehavior = scrollBehavior,
             onExit = { showXunleiCloud = false },
-            onDownloadStarted = onDownloadStarted
-        )
-        4 -> BaiduCloudScreen(
-            viewModel = baiduCloudViewModel,
-            scrollBehavior = scrollBehavior,
-            onExit = { showBaiduCloud = false },
             onDownloadStarted = onDownloadStarted
         )
         5 -> C139CloudScreen(
@@ -742,19 +706,6 @@ fun DriveScreen(
         )
     }
 
-    // 已登录百度：点击卡片弹出账号信息底部弹窗（含多账号管理）
-    val baiduAccounts by multiAccountViewModel.accountsOf(DownloadPlatform.BAIDU).collectAsState()
-    if (showBaiduSheet && baiduAccount != null) {
-        BaiduAccountSheet(
-            account = baiduAccount,
-            accounts = baiduAccounts,
-            onSetPrimary = { multiAccountViewModel.setPrimary(DownloadPlatform.BAIDU, it) },
-            onRename = { id, remark -> multiAccountViewModel.rename(DownloadPlatform.BAIDU, id, remark) },
-            onRemove = { multiAccountViewModel.remove(DownloadPlatform.BAIDU, it) },
-            onAddAccount = { onAddAccount(DownloadPlatform.BAIDU) },
-            onDismiss = { showBaiduSheet = false }
-        )
-    }
 
     // 已登录 139：点击卡片弹出账号信息底部弹窗（含多账号管理）
     val c139Accounts by multiAccountViewModel.accountsOf(DownloadPlatform.C139).collectAsState()

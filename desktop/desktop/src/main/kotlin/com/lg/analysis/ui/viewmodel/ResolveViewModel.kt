@@ -17,7 +17,6 @@ import com.lg.analysis.data.db.LinkHistoryEntity
 import com.lg.analysis.data.download.DownloadManager
 import com.lg.analysis.data.download.DownloadPlatform
 import com.lg.analysis.data.download.DownloadSource
-import com.lg.analysis.data.network.BaiduConstants
 import com.lg.analysis.data.network.C139Constants
 import com.lg.analysis.data.network.GitHubApi
 import com.lg.analysis.data.network.GitHubCommitDateCache
@@ -45,8 +44,6 @@ import com.lg.analysis.data.network.model.DownloadLink
 import com.lg.analysis.data.network.model.ShareFile
 import com.lg.analysis.data.network.model.ShareSession
 import com.lg.analysis.data.prefs.SettingsRepository
-import com.lg.analysis.data.repository.BaiduAccountRepository
-import com.lg.analysis.data.repository.BaiduResolveRepository
 import com.lg.analysis.data.repository.C139AccountRepository
 import com.lg.analysis.data.repository.C139ResolveRepository
 import com.lg.analysis.data.repository.GuangYaAccountRepository
@@ -83,7 +80,7 @@ sealed interface ResolveUiState {
 
 /**
  * 解析页 ViewModel：分享解析状态机 + 目录导航 + 下载直链。
- * 支持夸克 / UC / 迅雷 / 百度 / 139 / 123 / 115，按链接自动路由到对应平台仓库与凭证。
+ * 支持夸克 / UC / 迅雷 / 139 / 123 / 115，按链接自动路由到对应平台仓库与凭证。
  */
 class ResolveViewModel(
     private val accountRepository: QuarkAccountRepository,
@@ -92,8 +89,6 @@ class ResolveViewModel(
     private val ucResolveRepository: UCResolveRepository,
     private val xunleiAccountRepository: XunleiAccountRepository,
     private val xunleiResolveRepository: XunleiResolveRepository,
-    private val baiduAccountRepository: BaiduAccountRepository,
-    private val baiduResolveRepository: BaiduResolveRepository,
     private val c139AccountRepository: C139AccountRepository,
     private val c139ResolveRepository: C139ResolveRepository,
     private val pan123AccountRepository: Pan123AccountRepository,
@@ -182,12 +177,11 @@ class ResolveViewModel(
     var saveMessage by mutableStateOf<String?>(null)
         private set
 
-    /** 当前分享是否支持转存（夸克 / UC / 迅雷 / 百度 / 139 / 123 / 115 / 光鸭） */
+    /** 当前分享是否支持转存（夸克 / UC / 迅雷 / 139 / 123 / 115 / 光鸭） */
     val canSave: Boolean
         get() = currentPlatform == SharePlatform.QUARK ||
             currentPlatform == SharePlatform.UC ||
             currentPlatform == SharePlatform.XUNLEI ||
-            currentPlatform == SharePlatform.BAIDU ||
             currentPlatform == SharePlatform.C139 ||
             currentPlatform == SharePlatform.PAN123 ||
             currentPlatform == SharePlatform.PAN115 ||
@@ -196,14 +190,6 @@ class ResolveViewModel(
     /** 当前分享是否为迅雷（UI 选择迅雷版转存目录选择器） */
     val isSaveXunlei: Boolean
         get() = currentPlatform == SharePlatform.XUNLEI
-
-    /** 当前分享是否为百度（UI 选择百度版转存目录选择器） */
-    val isSaveBaidu: Boolean
-        get() = currentPlatform == SharePlatform.BAIDU
-
-    /** 当前分享是否为百度（限速提示判断用） */
-    val isBaidu: Boolean
-        get() = currentPlatform == SharePlatform.BAIDU
 
     /** 当前分享是否为 139（UI 选择 139 版转存目录选择器） */
     val isSaveC139: Boolean
@@ -245,7 +231,7 @@ class ResolveViewModel(
         saveMessage = null
     }
 
-    /** 转存到网盘指定目录（保存成功自动关闭弹窗；夸克 / 迅雷 / 百度分平台实现） */
+    /** 转存到网盘指定目录（保存成功自动关闭弹窗；夸克 / 迅雷分平台实现） */
     fun saveToCloud(toDirFid: String) {
         val file = saveTarget ?: return
         val s = session ?: return
@@ -262,21 +248,6 @@ class ResolveViewModel(
                         xunleiResolveRepository.transferFile(s, file, toDirFid, credential)
                             .onSuccess {
                                 saveMessage = "已保存到迅雷网盘"
-                                saveTarget = null
-                            }
-                            .onFailure {
-                                saveMessage = it.message ?: "转存失败"
-                            }
-                    }
-                    SharePlatform.BAIDU -> {
-                        val credential = currentCredential()
-                        if (credential.isNullOrBlank()) {
-                            saveMessage = "请先登录百度网盘"
-                            return@launch
-                        }
-                        baiduResolveRepository.transferFile(s, file, toDirFid, credential)
-                            .onSuccess {
-                                saveMessage = "已保存到百度网盘"
                                 saveTarget = null
                             }
                             .onFailure {
@@ -385,7 +356,7 @@ class ResolveViewModel(
 
     /**
      * 游客模式：本次解析没有携带任何登录凭据（列目录可用，下载/转存需登录）。
-     * 6 个网盘的分享**列表**接口都允许匿名（123/139/百度/夸克/UC 直接匿名；迅雷走不带
+     * 6 个网盘的分享**列表**接口都允许匿名（123/139/夸克/UC 直接匿名；迅雷走不带
      * Authorization 的分享接口），因此解析不再要求登录；下载/转存在各自入口按平台判断。
      */
     var isGuest by mutableStateOf(false)
@@ -443,7 +414,7 @@ class ResolveViewModel(
         _selected.clear()
     }
 
-    /** 批量转存到网盘根目录（夸克 / 迅雷 / 百度分平台；仅支持转存的平台） */
+    /** 批量转存到网盘根目录（夸克 / 迅雷分平台；仅支持转存的平台） */
     fun batchSaveToCloud() {
         val files = _selected.toList()
         val s = session ?: return
@@ -479,10 +450,6 @@ class ResolveViewModel(
                             SharePlatform.XUNLEI -> {
                                 // 迅雷批量转存到根目录（parent_id 为空）
                                 xunleiResolveRepository.transferFile(s, file, "", credential, batchChecked)
-                            }
-                            SharePlatform.BAIDU -> {
-                                // 百度批量转存到根目录（绝对路径 "/"）
-                                baiduResolveRepository.transferFile(s, file, "/", credential, batchChecked)
                             }
                             SharePlatform.C139 -> {
                                 // 139 批量转存到根目录（fileId "/"）
@@ -582,8 +549,7 @@ class ResolveViewModel(
                 val noSaveThisBatch = noSaveDownloadProvider() && currentPlatform == SharePlatform.QUARK
                 val downloadTransfers = !noSaveThisBatch && (
                     currentPlatform == SharePlatform.QUARK ||
-                        currentPlatform == SharePlatform.XUNLEI ||
-                        currentPlatform == SharePlatform.BAIDU
+                        currentPlatform == SharePlatform.XUNLEI
                     )
                 // 多账号下载（实验性 C1）：按文件轮换该网盘的不同账号取链（主账号在前）。
                 // 开关关闭 / 只有主账号时这里就是 [quarkCred] 一项，行为与开启前完全一致。
@@ -743,11 +709,10 @@ class ResolveViewModel(
     /** 当前解析平台（QUARK / UC / XUNLEI），由链接自动检测 */
     private var currentPlatform: SharePlatform = SharePlatform.QUARK
 
-    /** 当前平台凭证（夸克/UC/百度/139/115 用 cookie，迅雷/123 用 access_token；GitHub 无需凭证） */
+    /** 当前平台凭证（夸克/UC/139/115 用 cookie，迅雷/123 用 access_token；GitHub 无需凭证） */
     private suspend fun currentCredential(): String? = when (currentPlatform) {
         SharePlatform.UC -> ucAccountRepository.getAccount()?.cookie
         SharePlatform.XUNLEI -> xunleiAccountRepository.getAccount()?.accessToken
-        SharePlatform.BAIDU -> baiduAccountRepository.getAccount()?.cookie
         SharePlatform.C139 -> c139AccountRepository.getAccount()?.cookie
         SharePlatform.PAN123 -> pan123AccountRepository.getAccount()?.accessToken
         SharePlatform.PAN115 -> pan115AccountRepository.getAccount()?.cookie
@@ -761,7 +726,6 @@ class ResolveViewModel(
     private fun currentRepo(): ShareResolveRepository = when (currentPlatform) {
         SharePlatform.UC -> ucResolveRepository
         SharePlatform.XUNLEI -> xunleiResolveRepository
-        SharePlatform.BAIDU -> baiduResolveRepository
         SharePlatform.C139 -> c139ResolveRepository
         SharePlatform.PAN123 -> pan123ResolveRepository
         SharePlatform.PAN115 -> pan115ResolveRepository
@@ -784,7 +748,6 @@ class ResolveViewModel(
             SharePlatform.QUARK -> accountRepository.allCredentials()
             SharePlatform.UC -> ucAccountRepository.allCredentials()
             SharePlatform.XUNLEI -> xunleiAccountRepository.allCredentials()
-            SharePlatform.BAIDU -> baiduAccountRepository.allCredentials()
             SharePlatform.C139 -> c139AccountRepository.allCredentials()
             SharePlatform.PAN123 -> pan123AccountRepository.allCredentials()
             SharePlatform.PAN115 -> pan115AccountRepository.allCredentials()
@@ -800,8 +763,7 @@ class ResolveViewModel(
     private val multiSourcePlatforms = setOf(
         SharePlatform.QUARK,
         SharePlatform.UC,
-        SharePlatform.XUNLEI,
-        SharePlatform.BAIDU
+        SharePlatform.XUNLEI
     )
 
     /**
@@ -829,7 +791,6 @@ class ResolveViewModel(
     private fun currentDefaultDirFid(): String = when (currentPlatform) {
         SharePlatform.UC -> UCConstants.DEFAULT_PDIR_FID
         SharePlatform.XUNLEI -> "0"
-        SharePlatform.BAIDU -> ""
         SharePlatform.C139 -> "0"
         SharePlatform.PAN123 -> "0"
         SharePlatform.PAN115 -> Pan115Constants.ROOT_CID
@@ -843,7 +804,6 @@ class ResolveViewModel(
     private fun platformName(): String = when (currentPlatform) {
         SharePlatform.UC -> "UC 网盘"
         SharePlatform.XUNLEI -> "迅雷网盘"
-        SharePlatform.BAIDU -> "百度网盘"
         SharePlatform.C139 -> "139 网盘"
         SharePlatform.PAN123 -> "123云盘"
         SharePlatform.PAN115 -> "115网盘"
@@ -1874,7 +1834,6 @@ class ResolveViewModel(
     ) {
         val isUC = currentPlatform == SharePlatform.UC
         val isXunlei = currentPlatform == SharePlatform.XUNLEI
-        val isBaidu = currentPlatform == SharePlatform.BAIDU
         val isC139 = currentPlatform == SharePlatform.C139
         val isPan123 = currentPlatform == SharePlatform.PAN123
         val isPan115 = currentPlatform == SharePlatform.PAN115
@@ -1886,7 +1845,6 @@ class ResolveViewModel(
         val platform = when {
             isXunlei -> DownloadPlatform.XUNLEI
             isUC -> DownloadPlatform.UC
-            isBaidu -> DownloadPlatform.BAIDU
             isC139 -> DownloadPlatform.C139
             isPan123 -> DownloadPlatform.PAN123
             isPan115 -> DownloadPlatform.PAN115
@@ -1912,13 +1870,9 @@ class ResolveViewModel(
                 else -> credential
             }
         }
-        // 迅雷直链 URL 自带签名，无需 Cookie；夸克/UC/百度需 Cookie + UA；139 直链为 CDN 签名地址；123 直链需 Referer
+        // 迅雷直链 URL 自带签名，无需 Cookie；夸克/UC 需 Cookie + UA；139 直链为 CDN 签名地址；123 直链需 Referer
         val headers = when {
             isXunlei -> mapOf("User-Agent" to XunleiConstants.APP_UA) // 迅雷直链必须用官方 app UA，浏览器 UA 会触发 CDN 降级（200整文件）
-            isBaidu -> mapOf(
-                "Cookie" to credential,
-                "User-Agent" to BaiduConstants.UA_NETDISK
-            )
             isC139 -> mapOf("User-Agent" to C139Constants.PC_UA)
             // 115：CDN 同时校验登录 Cookie 与取链响应下发的 900 秒 CDN Cookie，
             // 缺任一直接 403 no cookie value，因此两份 Cookie 拼接后一起发；
@@ -1990,7 +1944,7 @@ class ResolveViewModel(
         val cleanupRepo = currentRepo()
         val cleanupCredential = credential
         // 单文件多源分片（实验性 C2）：备选源 = 其他账号的直链 + 「主源那一套请求头、只换 Cookie」。
-        // ★ 当前支持的平台（夸克 / UC / 迅雷 / 百度）下载请求头差异都只有 Cookie 一项
+        // ★ 当前支持的平台（夸克 / UC / 迅雷）下载请求头差异都只有 Cookie 一项
         //   （迅雷直链头里根本没有 Cookie，直链自带签名），所以这里沿用主源头再换 Cookie 即可；
         //   将来若给 115（双 Cookie）之类开多源，必须重新评估这一处。
         val altSources = altLinks.map { (altLink, altCred) ->
@@ -2091,8 +2045,6 @@ class ResolveViewModel(
         private val ucResolveRepository: UCResolveRepository,
         private val xunleiAccountRepository: XunleiAccountRepository,
         private val xunleiResolveRepository: XunleiResolveRepository,
-        private val baiduAccountRepository: BaiduAccountRepository,
-        private val baiduResolveRepository: BaiduResolveRepository,
         private val c139AccountRepository: C139AccountRepository,
         private val c139ResolveRepository: C139ResolveRepository,
         private val pan123AccountRepository: Pan123AccountRepository,
@@ -2123,7 +2075,6 @@ class ResolveViewModel(
                 accountRepository, resolveRepository,
                 ucAccountRepository, ucResolveRepository,
                 xunleiAccountRepository, xunleiResolveRepository,
-                baiduAccountRepository, baiduResolveRepository,
                 c139AccountRepository, c139ResolveRepository,
                 pan123AccountRepository, pan123ResolveRepository,
                 pan115AccountRepository, pan115ResolveRepository,

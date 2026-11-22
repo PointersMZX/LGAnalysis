@@ -628,7 +628,6 @@ internal fun QuarkMoveStep(
 /**
  * 提取码规则：**各平台不同，必须区分**（不能一律给"无提取码 / 设置提取码"二选一）：
  * - [OPTIONAL] 可选：夸克 / UC / 123
- * - [REQUIRED] 必填 4 位：百度
  * - [REQUIRED_OR_AUTO] 必填但可留空由服务端生成：迅雷
  * - [SERVER_GENERATED] 服务端自动生成、不可设置：139
  */
@@ -953,13 +952,12 @@ internal fun ShareResultDialog(
     val context = LocalContext.current
     // Dialog 内提示宿主（AlertDialog 为独立窗口）
     val snackbarHostState = rememberGlobalSnackbarHostState()
-    // 拼接分享文案（按平台区分：139 / 123 / UC / 迅雷 / 百度 / 115 / 夸克）
+    // 拼接分享文案（按平台区分：139 / 123 / UC / 迅雷 / 115 / 夸克）
     val platformName = when {
         info.shareUrl.contains("139.com") -> "139网盘"
         info.shareUrl.contains("123pan") || info.shareUrl.contains("123865") -> "123云盘"
         info.shareUrl.contains("uc.cn") -> "UC网盘"
         info.shareUrl.contains("xunlei.com") -> "迅雷网盘"
-        info.shareUrl.contains("baidu.com") -> "百度网盘"
         info.shareUrl.contains("115") -> "115网盘"
         else -> "夸克网盘"
     }

@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
 import kotlin.reflect.KClass
-import com.lg.analysis.data.network.BaiduApi
 import com.lg.analysis.data.network.C139Api
 import com.lg.analysis.data.network.Pan115Api
 import com.lg.analysis.data.db.GuangYaAccountEntity
@@ -37,8 +36,6 @@ class DriveQuotaViewModel(
     private val xunleiToken: suspend () -> String?,
     private val xunleiDeviceId: suspend () -> String?,
     private val xunleiCaptcha: suspend () -> String?,
-    private val baiduApi: BaiduApi,
-    private val baiduCookie: suspend () -> String?,
     private val c139Api: C139Api,
     private val c139Cookie: suspend () -> String?,
     private val pan123Api: Pan123Api,
@@ -60,8 +57,6 @@ class DriveQuotaViewModel(
     private val _xunleiQuota = MutableStateFlow<QuotaInfo?>(null)
     val xunleiQuota: StateFlow<QuotaInfo?> = _xunleiQuota.asStateFlow()
 
-    private val _baiduQuota = MutableStateFlow<QuotaInfo?>(null)
-    val baiduQuota: StateFlow<QuotaInfo?> = _baiduQuota.asStateFlow()
 
     private val _c139Quota = MutableStateFlow<QuotaInfo?>(null)
     val c139Quota: StateFlow<QuotaInfo?> = _c139Quota.asStateFlow()
@@ -108,13 +103,6 @@ class DriveQuotaViewModel(
                         val deviceId = xunleiDeviceId() ?: ""
                         val captcha = xunleiCaptcha() ?: ""
                         _xunleiQuota.value = runCatching { xunleiApi.getQuota(xl, deviceId, captcha) }.getOrNull()
-                    }
-                }
-                // 百度
-                launch {
-                    val bd = baiduCookie()
-                    if (bd != null) {
-                        _baiduQuota.value = runCatching { baiduApi.getQuota(bd) }.getOrNull()
                     }
                 }
                 // 139
@@ -171,8 +159,6 @@ class DriveQuotaViewModel(
         private val xunleiToken: suspend () -> String?,
         private val xunleiDeviceId: suspend () -> String?,
         private val xunleiCaptcha: suspend () -> String?,
-        private val baiduApi: BaiduApi,
-        private val baiduCookie: suspend () -> String?,
         private val c139Api: C139Api,
         private val c139Cookie: suspend () -> String?,
         private val pan123Api: Pan123Api,
@@ -190,7 +176,6 @@ class DriveQuotaViewModel(
                 quarkApi, quarkCookie,
                 ucApi, ucCookie,
                 xunleiApi, xunleiToken, xunleiDeviceId, xunleiCaptcha,
-                baiduApi, baiduCookie,
                 c139Api, c139Cookie,
                 pan123Api, pan123Token,
                 pan115Api, pan115Cookie,

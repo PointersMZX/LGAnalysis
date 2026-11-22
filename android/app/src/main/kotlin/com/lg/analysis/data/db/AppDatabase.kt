@@ -29,7 +29,7 @@ import com.lg.analysis.data.security.PlaintextCredentialCipher
 import com.lg.analysis.util.DiagnosticLog
 
 @Database(
-    entities = [QuarkAccountEntity::class, DownloadTaskEntity::class, UCAccountEntity::class, XunleiAccountEntity::class, BaiduAccountEntity::class, C139AccountEntity::class, Pan123AccountEntity::class, Pan115AccountEntity::class, GuangYaAccountEntity::class, ILanzouAccountEntity::class, LanzouAccountEntity::class, BookmarkEntity::class, VideoAccountEntity::class],
+    entities = [QuarkAccountEntity::class, DownloadTaskEntity::class, UCAccountEntity::class, XunleiAccountEntity::class, C139AccountEntity::class, Pan123AccountEntity::class, Pan115AccountEntity::class, GuangYaAccountEntity::class, ILanzouAccountEntity::class, LanzouAccountEntity::class, BookmarkEntity::class, VideoAccountEntity::class],
     version = 24,
     exportSchema = false
 )
@@ -42,8 +42,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun rawUcAccountDao(): UCAccountDao
 
     abstract fun rawXunleiAccountDao(): XunleiAccountDao
-
-    abstract fun rawBaiduAccountDao(): BaiduAccountDao
 
     abstract fun rawC139AccountDao(): C139AccountDao
 
@@ -67,7 +65,6 @@ abstract class AppDatabase : RoomDatabase() {
     fun quarkAccountDao(): QuarkAccountDao = SecureAccountDaos.quark(rawQuarkAccountDao(), credentialCipher)
     fun ucAccountDao(): UCAccountDao = SecureAccountDaos.uc(rawUcAccountDao(), credentialCipher)
     fun xunleiAccountDao(): XunleiAccountDao = SecureAccountDaos.xunlei(rawXunleiAccountDao(), credentialCipher)
-    fun baiduAccountDao(): BaiduAccountDao = SecureAccountDaos.baidu(rawBaiduAccountDao(), credentialCipher)
     fun c139AccountDao(): C139AccountDao = SecureAccountDaos.c139(rawC139AccountDao(), credentialCipher)
     fun pan123AccountDao(): Pan123AccountDao = SecureAccountDaos.pan123(rawPan123AccountDao(), credentialCipher)
     fun pan115AccountDao(): Pan115AccountDao = SecureAccountDaos.pan115(rawPan115AccountDao(), credentialCipher)
@@ -276,7 +273,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         /** 需要「多账号」两列的全部账号表（与 [entities] 里的 `*_account` 一一对应） */
         private val ACCOUNT_TABLES = listOf(
-            "quark_account", "uc_account", "xunlei_account", "baidu_account", "c139_account",
+            "quark_account", "uc_account", "xunlei_account", "c139_account",
             "pan123_account", "pan115_account", "guangya_account", "ilanzou_account", "lanzou_account"
         )
 

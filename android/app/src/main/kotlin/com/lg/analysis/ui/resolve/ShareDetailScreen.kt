@@ -115,7 +115,6 @@ import com.lg.analysis.ui.preview.PreviewKind
 import com.lg.analysis.ui.preview.PreviewTypes
 import com.lg.analysis.ui.preview.previewNetworkHeaders
 import com.lg.analysis.ui.screens.AddToBookmarkDialog
-import com.lg.analysis.ui.screens.BaiduSaveContent
 import com.lg.analysis.ui.screens.C139SaveContent
 import com.lg.analysis.ui.screens.GuangYaSaveContent
 import com.lg.analysis.ui.screens.Pan115SaveContent
@@ -123,7 +122,6 @@ import com.lg.analysis.ui.screens.Pan123SaveContent
 import com.lg.analysis.ui.screens.SaveToCloudContent
 import com.lg.analysis.ui.screens.UCSaveContent
 import com.lg.analysis.ui.screens.XunleiSaveContent
-import com.lg.analysis.ui.viewmodel.BaiduCloudViewModel
 import com.lg.analysis.ui.viewmodel.C139CloudViewModel
 import com.lg.analysis.ui.viewmodel.GuangYaCloudViewModel
 import com.lg.analysis.ui.viewmodel.Pan115CloudViewModel
@@ -145,8 +143,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-/** 百度非会员限速阈值：>300MB 提示 */
-private const val BAIDU_LIMIT_BYTES = 300L * 1024 * 1024
 
 /**
  * 分享详情页：展示分享标题与文件列表，支持进入文件夹、点击文件获取下载直链。
@@ -161,8 +157,6 @@ fun ShareDetailScreen(
     quarkCloudViewModel: QuarkCloudViewModel,
     /** 迅雷网盘云盘浏览 ViewModel（迅雷分享转存目录选择用） */
     xunleiCloudViewModel: XunleiCloudViewModel,
-    /** 百度网盘云盘浏览 ViewModel（百度分享转存目录选择用） */
-    baiduCloudViewModel: BaiduCloudViewModel,
     /** 139 网盘云盘浏览 ViewModel（139 分享转存目录选择用） */
     c139CloudViewModel: C139CloudViewModel,
     /** UC 网盘云盘浏览 ViewModel（UC 分享转存目录选择用） */
@@ -195,26 +189,12 @@ fun ShareDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val pathNames = viewModel.pathNames
-    // 百度 >300MB 限速提示（解析页百度分享下载）
     val context = LocalContext.current
-    val baiduSettings = remember { SettingsRepository(context) }
-    var baiduLimitDismissed by remember { mutableStateOf(baiduSettings.baiduLimitHintDismissed) }
-    var showBaiduLimitDialog by remember { mutableStateOf(false) }
-    var pendingBaiduAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     // 「添加至收藏」弹窗
     var showAddBookmark by remember { mutableStateOf(false) }
     // 文件操作弹窗（点击文件行 / 文件夹行尾「更多」打开）：下载 / 转存
     var actionFile by remember { mutableStateOf<ShareFile?>(null) }
 
-    /** 百度分享下载前检查：>300MB 且未忽略时弹提示，确认后执行 */
-    fun checkBaiduLimit(file: ShareFile, proceed: () -> Unit) {
-        if (viewModel.isBaidu && !baiduLimitDismissed && file.fsize > BAIDU_LIMIT_BYTES) {
-            pendingBaiduAction = proceed
-            showBaiduLimitDialog = true
-        } else {
-            proceed()
-        }
-    }
     // 系统返回键：多选模式下先退出多选，否则返回上一级目录 / 根目录回输入页
     BackHandler {
         if (viewModel.multiSelectMode) viewModel.exitMultiSelect() else onBack()
@@ -462,14 +442,7 @@ fun ShareDetailScreen(
                     }
                     add(
                         MultiSelectAction("下载", Icons.Outlined.Download, MaterialTheme.colorScheme.primary) {
-                            // 百度批量下载：选中项含 >300MB 文件时先弹限速提示
-                            val hasBig = viewModel.selected.any { it.fsize > BAIDU_LIMIT_BYTES }
-                            if (viewModel.isBaidu && !baiduLimitDismissed && hasBig) {
-                                pendingBaiduAction = { viewModel.batchDownload() }
-                                showBaiduLimitDialog = true
-                            } else {
-                                viewModel.batchDownload()
-                            }
+                            viewModel.batchDownload()
                         }
                     )
                 }
@@ -491,41 +464,6 @@ fun ShareDetailScreen(
         listContent()
     }
 
-    // 百度 >300MB 限速提示弹窗（解析页百度分享下载，可勾选不再显示）
-    if (showBaiduLimitDialog) {
-        var neverShow by remember { mutableStateOf(baiduLimitDismissed) }
-        AlertDialog(
-            onDismissRequest = { showBaiduLimitDialog = false },
-            title = { Text("下载大文件提示") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "百度网盘非会员超过300MB会被限速，下载速度可能较慢。是否继续下载？",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = neverShow, onCheckedChange = { neverShow = it })
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("不再显示此提示", style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showBaiduLimitDialog = false
-                        baiduSettings.baiduLimitHintDismissed = neverShow
-                        baiduLimitDismissed = neverShow
-                        pendingBaiduAction?.invoke()
-                        pendingBaiduAction = null
-                    }
-                ) { Text("继续下载") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBaiduLimitDialog = false }) { Text("取消") }
-            }
-        )
-    }
 
     // 批量处理中：加载弹窗（批量下载显示获取进度，如 "正在获取下载链接 2/5"；可中断）
     if (viewModel.isBatchWorking) {
@@ -576,8 +514,7 @@ fun ShareDetailScreen(
             saving = viewModel.isSaving,
             onDownload = {
                 actionFile = null
-                // 百度分享 >300MB 限速提示（与原来直接点击文件时一致）
-                checkBaiduLimit(file) { viewModel.fetchDownloadLink(file) }
+                viewModel.fetchDownloadLink(file)
             },
             // 在线预览：仅「可预览类型且非目录」才给入口 —— 可见性统一由 PreviewTypes 判断
             // （压缩包/安装包/未知类型返回 null 不显示，避免点了必然失败的菜单项）
@@ -612,7 +549,6 @@ fun ShareDetailScreen(
                 }
                 when {
                     viewModel.isSaveXunlei -> XunleiSaveContent(viewModel, xunleiCloudViewModel, onBack)
-                    viewModel.isSaveBaidu -> BaiduSaveContent(viewModel, baiduCloudViewModel, onBack)
                     viewModel.isSaveC139 -> C139SaveContent(viewModel, c139CloudViewModel, onBack)
                     viewModel.isSaveUC -> UCSaveContent(viewModel, ucCloudViewModel, onBack)
                     viewModel.isSavePan123 -> Pan123SaveContent(viewModel, pan123CloudViewModel, onBack)
@@ -970,7 +906,6 @@ internal fun formatSize(bytes: Long): String {
  * 各网盘返回的时间字段格式不统一，统一解析为毫秒时间戳；无法识别返回 null。
  * 已覆盖：
  * - 夸克 / UC：`updated_at` / `modify_time` —— 13 位毫秒时间戳
- * - 百度：`server_mtime` —— 10 位秒级时间戳
  * - 迅雷：`modified_time` —— ISO 8601（带时区偏移或 Z）
  * - 139：云盘 `updatedAt` ISO 8601；分享 `udTime`/`ctTime` 可能为 yyyyMMddHHmmss
  * - 123：`UpdateAt` —— ISO 8601 或 "yyyy-MM-dd HH:mm:ss"

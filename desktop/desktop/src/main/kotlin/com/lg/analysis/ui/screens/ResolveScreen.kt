@@ -83,7 +83,6 @@ import com.lg.analysis.ui.resolve.DownloadLinkDialog
 import com.lg.analysis.ui.resolve.LinkHistoryDialog
 import com.lg.analysis.ui.resolve.ShareDetailScreen
 import com.lg.analysis.ui.theme.compactMarkdownTypography
-import com.lg.analysis.ui.viewmodel.BaiduCloudViewModel
 import com.lg.analysis.ui.viewmodel.C139CloudViewModel
 import com.lg.analysis.ui.viewmodel.GuangYaCloudViewModel
 import com.lg.analysis.ui.viewmodel.Pan115CloudViewModel
@@ -107,8 +106,6 @@ fun ResolveScreen(
     quarkCloudViewModel: QuarkCloudViewModel,
     /** 迅雷网盘云盘浏览 ViewModel（迅雷分享转存目录选择用） */
     xunleiCloudViewModel: XunleiCloudViewModel,
-    /** 百度网盘云盘浏览 ViewModel（百度分享转存目录选择用） */
-    baiduCloudViewModel: BaiduCloudViewModel,
     /** 139 网盘云盘浏览 ViewModel（139 分享转存目录选择用） */
     c139CloudViewModel: C139CloudViewModel,
     /** UC 网盘云盘浏览 ViewModel（UC 分享转存目录选择用） */
@@ -230,7 +227,6 @@ fun ResolveScreen(
             viewModel = viewModel,
             quarkCloudViewModel = quarkCloudViewModel,
             xunleiCloudViewModel = xunleiCloudViewModel,
-            baiduCloudViewModel = baiduCloudViewModel,
             onShowHistory = { showHistory = true },
             c139CloudViewModel = c139CloudViewModel,
             ucCloudViewModel = ucCloudViewModel,
@@ -629,7 +625,6 @@ private fun shortcutPlatformLabel(platform: String): String = when (platform) {
     "QUARK" -> "夸克"
     "UC" -> "UC"
     "XUNLEI" -> "迅雷"
-    "BAIDU" -> "百度"
     "C139" -> "139"
     "PAN123" -> "123"
     "PAN115" -> "115"
@@ -747,7 +742,6 @@ private fun platformLabel(platform: SharePlatform): String = when (platform) {
     SharePlatform.QUARK -> "夸克网盘"
     SharePlatform.UC -> "UC 网盘"
     SharePlatform.XUNLEI -> "迅雷网盘"
-    SharePlatform.BAIDU -> "百度网盘"
     SharePlatform.C139 -> "139 网盘"
     SharePlatform.PAN123 -> "123云盘"
     SharePlatform.PAN115 -> "115网盘"

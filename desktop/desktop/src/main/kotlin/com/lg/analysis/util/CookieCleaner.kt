@@ -24,7 +24,7 @@ object CookieCleaner {
 
     /**
      * 清除给定域名列表下的所有 Cookie（**不等待**完成）。
-     * @param domains 域名片段列表，如 ["pan.baidu.com", "baidu.com"]；
+     * @param domains 域名片段列表，如 ["drive.uc.cn"]；
      *                cookie 的 domain 命中任一（忽略前导点、忽略大小写）即清除。
      */
     fun clearCookiesForDomains(domains: List<String>) {

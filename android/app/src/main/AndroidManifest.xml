@@ -78,7 +78,7 @@
              要让用户能在设置里改「哪些链接由甘露解析接管」，只能把每种链接挂到独立的 alias 上，
              再用 PackageManager.setComponentEnabledSetting 启停（与桌面动态图标同一套机制，见 ThemeScreen）。
              ★ 这些 alias 的类名必须与 data/prefs/LinkOpenTarget.kt 里的 alias 常量逐字一致。
-             ★ 一律不开 autoVerify：pan.quark.cn / pan.baidu.com 这些域名不是我们的，放不了 assetlinks.json，
+             ★ 一律不开 autoVerify：pan.quark.cn 等这些域名不是我们的，放不了 assetlinks.json，
                校验失败反而会被系统排除掉；不开校验就是普通深链接——首次点链接弹「打开方式」，选甘露解析后可设默认。
              ★ 只注册 ShareLinkParser 真正认得的 URL 形态（路径前缀与解析正则对齐），避免抢走处理不了的链接。 -->
 
@@ -124,21 +124,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="pan.xunlei.com" android:pathPrefix="/s/" />
-            </intent-filter>
-        </activity-alias>
-
-        <!-- 百度网盘：pan.baidu.com/s/1xxx -->
-        <activity-alias
-            android:name="com.lg.analysis.link.BaiduLink"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.ComposeEmptyActivity"
-            android:targetActivity=".MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="pan.baidu.com" android:pathPrefix="/s/" />
             </intent-filter>
         </activity-alias>
 

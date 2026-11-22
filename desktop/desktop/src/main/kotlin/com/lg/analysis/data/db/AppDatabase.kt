@@ -29,7 +29,6 @@ class AppDatabase private constructor(private val conn: Connection) {
     private val rawQuark = JdbcQuarkAccountDao(conn)
     private val rawUc = JdbcUcAccountDao(conn)
     private val rawXunlei = JdbcXunleiAccountDao(conn)
-    private val rawBaidu = JdbcBaiduAccountDao(conn)
     private val rawC139 = JdbcC139AccountDao(conn)
     private val rawPan123 = JdbcPan123AccountDao(conn)
     private val rawPan115 = JdbcPan115AccountDao(conn)
@@ -44,7 +43,6 @@ class AppDatabase private constructor(private val conn: Connection) {
     fun quarkAccountDao(): QuarkAccountDao = SecureAccountDaos.quark(rawQuark, credentialCipher)
     fun ucAccountDao(): UCAccountDao = SecureAccountDaos.uc(rawUc, credentialCipher)
     fun xunleiAccountDao(): XunleiAccountDao = SecureAccountDaos.xunlei(rawXunlei, credentialCipher)
-    fun baiduAccountDao(): BaiduAccountDao = SecureAccountDaos.baidu(rawBaidu, credentialCipher)
     fun c139AccountDao(): C139AccountDao = SecureAccountDaos.c139(rawC139, credentialCipher)
     fun pan123AccountDao(): Pan123AccountDao = SecureAccountDaos.pan123(rawPan123, credentialCipher)
     fun pan115AccountDao(): Pan115AccountDao = SecureAccountDaos.pan115(rawPan115, credentialCipher)
@@ -257,7 +255,7 @@ class AppDatabase private constructor(private val conn: Connection) {
         }
 
         private val ACCOUNT_TABLES = listOf(
-            "quark_account", "uc_account", "xunlei_account", "baidu_account", "c139_account",
+            "quark_account", "uc_account", "xunlei_account", "c139_account",
             "pan123_account", "pan115_account", "guangya_account", "ilanzou_account", "lanzou_account"
         )
 
@@ -266,7 +264,6 @@ class AppDatabase private constructor(private val conn: Connection) {
             "CREATE TABLE IF NOT EXISTS quark_account (id TEXT PRIMARY KEY NOT NULL, cookie TEXT NOT NULL, nickname TEXT NOT NULL, updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
             "CREATE TABLE IF NOT EXISTS uc_account (id TEXT PRIMARY KEY NOT NULL, cookie TEXT NOT NULL, nickname TEXT NOT NULL, updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
             "CREATE TABLE IF NOT EXISTS xunlei_account (id TEXT PRIMARY KEY NOT NULL, accessToken TEXT NOT NULL, refreshToken TEXT NOT NULL, deviceId TEXT NOT NULL, captchaToken TEXT NOT NULL, nickname TEXT NOT NULL, authType TEXT NOT NULL DEFAULT '', updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
-            "CREATE TABLE IF NOT EXISTS baidu_account (id TEXT PRIMARY KEY NOT NULL, cookie TEXT NOT NULL, nickname TEXT NOT NULL, updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
             "CREATE TABLE IF NOT EXISTS c139_account (id TEXT PRIMARY KEY NOT NULL, cookie TEXT NOT NULL, nickname TEXT NOT NULL, authorization TEXT NOT NULL, updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
             "CREATE TABLE IF NOT EXISTS pan123_account (id TEXT PRIMARY KEY NOT NULL, accessToken TEXT NOT NULL, account TEXT NOT NULL, nickname TEXT NOT NULL, updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
             "CREATE TABLE IF NOT EXISTS pan115_account (id TEXT PRIMARY KEY NOT NULL, cookie TEXT NOT NULL, nickname TEXT NOT NULL, updatedAt INTEGER NOT NULL, isPrimary INTEGER NOT NULL DEFAULT 1, remark TEXT NOT NULL DEFAULT '')",
@@ -498,39 +495,6 @@ private class JdbcXunleiAccountDao(conn: Connection) : XunleiAccountDao {
     override suspend fun upsert(account: XunleiAccountEntity) = dbIo { d.upsert(account) }
     override suspend fun getAccount(): XunleiAccountEntity? = dbIo { d.primary() }
     override suspend fun getAccounts(): List<XunleiAccountEntity> = dbIo { d.loadAll() }
-    override suspend fun setPrimary(id: String) = dbIo { d.setPrimary(id) }
-    override suspend fun updateRemark(id: String, remark: String) = dbIo { d.updateRemark(id, remark) }
-    override suspend fun deleteById(id: String) = dbIo { d.deleteById(id) }
-    override suspend fun clear() = dbIo { d.clear() }
-}
-
-private class JdbcBaiduAccountDao(conn: Connection) : BaiduAccountDao {
-    private val d = JdbcAccountTable(
-        conn, "baidu_account",
-        listOf("id", "cookie", "nickname", "updatedAt", "isPrimary", "remark"),
-        read = { rs ->
-            BaiduAccountEntity(
-                id = rs.getString("id"),
-                cookie = rs.getString("cookie"),
-                nickname = rs.getString("nickname"),
-                updatedAt = rs.getLong("updatedAt"),
-                isPrimary = runCatching { rs.getInt("isPrimary") != 0 }.getOrDefault(true),
-                remark = runCatching { rs.getString("remark") }.getOrDefault("")
-            )
-        },
-        bind = { ps, a ->
-            ps.setString(1, a.id); ps.setString(2, a.cookie); ps.setString(3, a.nickname)
-            ps.setLong(4, a.updatedAt); ps.setInt(5, if (a.isPrimary) 1 else 0); ps.setString(6, a.remark)
-        },
-        primaryOf = { it.isPrimary }
-    )
-
-    override fun observeAccount(): Flow<BaiduAccountEntity?> =
-        d.rows.map { list -> list.firstOrNull { it.isPrimary } ?: list.firstOrNull() }
-    override fun observeAccounts(): Flow<List<BaiduAccountEntity>> = d.rows
-    override suspend fun upsert(account: BaiduAccountEntity) = dbIo { d.upsert(account) }
-    override suspend fun getAccount(): BaiduAccountEntity? = dbIo { d.primary() }
-    override suspend fun getAccounts(): List<BaiduAccountEntity> = dbIo { d.loadAll() }
     override suspend fun setPrimary(id: String) = dbIo { d.setPrimary(id) }
     override suspend fun updateRemark(id: String, remark: String) = dbIo { d.updateRemark(id, remark) }
     override suspend fun deleteById(id: String) = dbIo { d.deleteById(id) }

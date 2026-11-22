@@ -33,7 +33,7 @@ import com.lg.analysis.data.network.video.VideoPlatform
  *
  *   | 原始文件 | 资源名 | 原始文件 | 资源名 |
  *   |---|---|---|---|
- *   | `抖音.png` | `logo_douyin` | `百度网盘.png` | `logo_baidu` |
+ *   | `抖音.png` | `logo_douyin` |
  *   | `小红书.png` | `logo_xhs` | `夸克网盘.png` | `logo_quark` |
  *   | `快手.png` | `logo_kuaishou` | `UC网盘.png` | `logo_uc` |
  *   | `微博.png` | `logo_weibo` | `迅雷.png` | `logo_xunlei` |
@@ -53,7 +53,6 @@ fun SharePlatform.logoRes(): Int = when (this) {
     SharePlatform.QUARK -> R.drawable.logo_quark
     SharePlatform.UC -> R.drawable.logo_uc
     SharePlatform.XUNLEI -> R.drawable.logo_xunlei
-    SharePlatform.BAIDU -> R.drawable.logo_baidu
     SharePlatform.C139 -> R.drawable.logo_c139
     SharePlatform.PAN123 -> R.drawable.logo_123pan
     SharePlatform.PAN115 -> R.drawable.logo_pan115

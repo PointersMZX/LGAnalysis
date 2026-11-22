@@ -235,12 +235,6 @@ class SettingsRepository {
             prefs.putBoolean("ignore_ssl_cert", value)
         }
 
-    /** 百度网盘大文件限速提示：是否已选择「不再显示」 */
-    var baiduLimitHintDismissed: Boolean
-        get() = prefs.getBoolean("baidu_limit_hint_dismissed", false)
-        set(value) {
-            prefs.putBoolean("baidu_limit_hint_dismissed", value)
-        }
 
     /** 深色模式：0=跟随系统，1=浅色，2=深色 */
     var darkMode: Int

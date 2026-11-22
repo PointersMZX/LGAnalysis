@@ -79,7 +79,6 @@ import com.lg.analysis.ui.components.rememberDownloadDirPicker
 import com.lg.analysis.ui.items.MultiSelectAction
 import com.lg.analysis.ui.items.MultiSelectBar
 import com.lg.analysis.ui.screens.AddToBookmarkDialog
-import com.lg.analysis.ui.screens.BaiduSaveSheet
 import com.lg.analysis.ui.screens.C139SaveSheet
 import com.lg.analysis.ui.screens.GuangYaSaveSheet
 import com.lg.analysis.ui.screens.Pan115SaveSheet
@@ -87,7 +86,6 @@ import com.lg.analysis.ui.screens.Pan123SaveSheet
 import com.lg.analysis.ui.screens.SaveToCloudSheet
 import com.lg.analysis.ui.screens.UCSaveSheet
 import com.lg.analysis.ui.screens.XunleiSaveSheet
-import com.lg.analysis.ui.viewmodel.BaiduCloudViewModel
 import com.lg.analysis.ui.viewmodel.C139CloudViewModel
 import com.lg.analysis.ui.viewmodel.GuangYaCloudViewModel
 import com.lg.analysis.ui.viewmodel.Pan115CloudViewModel
@@ -97,8 +95,6 @@ import com.lg.analysis.ui.viewmodel.ResolveViewModel
 import com.lg.analysis.ui.viewmodel.UCCoudViewModel
 import com.lg.analysis.ui.viewmodel.XunleiCloudViewModel
 
-/** 百度非会员限速阈值：>300MB 提示 */
-private const val BAIDU_LIMIT_BYTES = 300L * 1024 * 1024
 
 /**
  * 分享详情页：展示分享标题与文件列表，支持进入文件夹、点击文件获取下载直链。
@@ -113,8 +109,6 @@ fun ShareDetailScreen(
     quarkCloudViewModel: QuarkCloudViewModel,
     /** 迅雷网盘云盘浏览 ViewModel（迅雷分享转存目录选择用） */
     xunleiCloudViewModel: XunleiCloudViewModel,
-    /** 百度网盘云盘浏览 ViewModel（百度分享转存目录选择用） */
-    baiduCloudViewModel: BaiduCloudViewModel,
     /** 139 网盘云盘浏览 ViewModel（139 分享转存目录选择用） */
     c139CloudViewModel: C139CloudViewModel,
     /** UC 网盘云盘浏览 ViewModel（UC 分享转存目录选择用） */
@@ -145,23 +139,10 @@ fun ShareDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val pathNames = viewModel.pathNames
-    // 百度 >300MB 限速提示（解析页百度分享下载）
-    val baiduSettings = remember { SettingsRepository() }
-    var baiduLimitDismissed by remember { mutableStateOf(baiduSettings.baiduLimitHintDismissed) }
-    var showBaiduLimitDialog by remember { mutableStateOf(false) }
-    var pendingBaiduAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    
     // 「添加至收藏」弹窗
     var showAddBookmark by remember { mutableStateOf(false) }
 
-    /** 百度分享下载前检查：>300MB 且未忽略时弹提示，确认后执行 */
-    fun checkBaiduLimit(file: ShareFile, proceed: () -> Unit) {
-        if (viewModel.isBaidu && !baiduLimitDismissed && file.fsize > BAIDU_LIMIT_BYTES) {
-            pendingBaiduAction = proceed
-            showBaiduLimitDialog = true
-        } else {
-            proceed()
-        }
-    }
     // 系统返回键 → 返回上一级目录 / 根目录回输入页（而不是退出应用）
     BackHandler { onBack() }
     // 文件列表滚动状态（返回顶部按钮用）
@@ -290,7 +271,7 @@ fun ShareDetailScreen(
                         } else if (file.isdir) {
                             viewModel.openFolder(file)
                         } else {
-                            checkBaiduLimit(file) { viewModel.fetchDownloadLink(file) }
+                            viewModel.fetchDownloadLink(file)
                         }
                     },
                     // 仅夸克分享显示转存按钮（多选时隐藏）
@@ -344,26 +325,13 @@ fun ShareDetailScreen(
                     }
                     add(
                         MultiSelectAction("下载", Icons.Outlined.Download, MaterialTheme.colorScheme.primary) {
-                            // 百度批量下载：选中项含 >300MB 文件时先弹限速提示
-                            val hasBig = viewModel.selected.any { it.fsize > BAIDU_LIMIT_BYTES }
-                            if (viewModel.isBaidu && !baiduLimitDismissed && hasBig) {
-                                pendingBaiduAction = { viewModel.batchDownload() }
-                                showBaiduLimitDialog = true
-                            } else {
-                                viewModel.batchDownload()
-                            }
+                            viewModel.batchDownload()
                         }
                     )
                     add(
                         MultiSelectAction("下载到…", Icons.Outlined.FolderOpen, MaterialTheme.colorScheme.primary) {
                             pickDownloadDir { dir ->
-                                val hasBig = viewModel.selected.any { it.fsize > BAIDU_LIMIT_BYTES }
-                                if (viewModel.isBaidu && !baiduLimitDismissed && hasBig) {
-                                    pendingBaiduAction = { viewModel.batchDownload(dir) }
-                                    showBaiduLimitDialog = true
-                                } else {
-                                    viewModel.batchDownload(dir)
-                                }
+                                viewModel.batchDownload(dir)
                             }
                         }
                     )
@@ -386,41 +354,6 @@ fun ShareDetailScreen(
         listContent()
     }
 
-    // 百度 >300MB 限速提示弹窗（解析页百度分享下载，可勾选不再显示）
-    if (showBaiduLimitDialog) {
-        var neverShow by remember { mutableStateOf(baiduLimitDismissed) }
-        AlertDialog(
-            onDismissRequest = { showBaiduLimitDialog = false },
-            title = { Text("下载大文件提示") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = "百度网盘非会员超过300MB会被限速，下载速度可能较慢。是否继续下载？",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = neverShow, onCheckedChange = { neverShow = it })
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("不再显示此提示", style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showBaiduLimitDialog = false
-                        baiduSettings.baiduLimitHintDismissed = neverShow
-                        baiduLimitDismissed = neverShow
-                        pendingBaiduAction?.invoke()
-                        pendingBaiduAction = null
-                    }
-                ) { Text("继续下载") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showBaiduLimitDialog = false }) { Text("取消") }
-            }
-        )
-    }
 
     // 批量处理中：加载弹窗（批量下载显示获取进度，如 "正在获取下载链接 2/5"；可中断）
     if (viewModel.isBatchWorking) {
@@ -464,17 +397,12 @@ fun ShareDetailScreen(
         )
     }
 
-    // 转存弹窗：浏览网盘目录并保存（单文件转存；夸克/迅雷/百度按平台选目录选择器）
+    // 转存弹窗：浏览网盘目录并保存（单文件转存；夸克/迅雷按平台选目录选择器）
     if (viewModel.saveTarget != null) {
         when {
             viewModel.isSaveXunlei -> XunleiSaveSheet(
                 resolveViewModel = viewModel,
                 cloudViewModel = xunleiCloudViewModel,
-                onDismiss = { viewModel.dismissSave() }
-            )
-            viewModel.isSaveBaidu -> BaiduSaveSheet(
-                resolveViewModel = viewModel,
-                cloudViewModel = baiduCloudViewModel,
                 onDismiss = { viewModel.dismissSave() }
             )
             viewModel.isSaveC139 -> C139SaveSheet(

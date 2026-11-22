@@ -855,7 +855,6 @@ internal fun bookmarkPlatformLabel(platform: String): String = when (platform) {
     "QUARK" -> "夸克网盘"
     "UC" -> "UC网盘"
     "XUNLEI" -> "迅雷网盘"
-    "BAIDU" -> "百度网盘"
     "C139" -> "139网盘"
     "PAN123" -> "123云盘"
     "PAN115" -> "115网盘"

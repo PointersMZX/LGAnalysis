@@ -42,18 +42,6 @@ interface XunleiAccountDao {
     suspend fun clear()
 }
 
-interface BaiduAccountDao {
-    fun observeAccount(): Flow<BaiduAccountEntity?>
-    fun observeAccounts(): Flow<List<BaiduAccountEntity>>
-    suspend fun upsert(account: BaiduAccountEntity)
-    suspend fun getAccount(): BaiduAccountEntity?
-    suspend fun getAccounts(): List<BaiduAccountEntity>
-    suspend fun setPrimary(id: String)
-    suspend fun updateRemark(id: String, remark: String)
-    suspend fun deleteById(id: String)
-    suspend fun clear()
-}
-
 interface C139AccountDao {
     fun observeAccount(): Flow<C139AccountEntity?>
     fun observeAccounts(): Flow<List<C139AccountEntity>>

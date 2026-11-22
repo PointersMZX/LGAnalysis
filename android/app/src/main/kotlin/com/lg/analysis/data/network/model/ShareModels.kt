@@ -57,7 +57,7 @@ data class ShareFile(
  * 列表行缩略图：图片地址 + 取图所需的请求头。
  *
  * 各家列表接口给缩略图的方式并不统一：多数只是列表项里的一个 URL 字段
- * （百度 `thumbs.*`、139 `thumbnailUrls[]`、迅雷 `thumbnail_link`…），123 还要从一个**可能指向原图**
+ * （139 `thumbnailUrls[]`、迅雷 `thumbnail_link`…），123 还要从一个**可能指向原图**
  * 的 `DownloadUrl` 里挑出缩略图变体；而夸克/UC 的缩略图地址指向自家接口，**不带账号 Cookie 不给图**。
  *
  * 所以「地址 + 请求头」跟着条目一起返回：列表接口本来就有 Cookie，顺手拼好即可；

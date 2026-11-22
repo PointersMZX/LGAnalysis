@@ -88,29 +88,6 @@ internal object SecureAccountDaos {
         override suspend fun clear() = raw.clear()
     }
 
-    fun baidu(raw: BaiduAccountDao, cipher: CredentialCipher): BaiduAccountDao = object : BaiduAccountDao {
-        override fun observeAccount(): Flow<BaiduAccountEntity?> = raw.observeAccount().map { value ->
-            // 单条失败只让这次 emit 为 null，**不能让 Flow 终止**（见 decryptOrNull）
-            value?.let { decryptOrNull { decryptBaidu(raw, cipher, it) } }
-        }.catch { emit(null) }
-        override suspend fun upsert(account: BaiduAccountEntity) = raw.upsert(account)
-        override suspend fun getAccount(): BaiduAccountEntity? = decryptOrNull {
-            raw.getAccount()?.let { decryptBaidu(raw, cipher, it) }
-        }
-        override fun observeAccounts(): Flow<List<BaiduAccountEntity>> = raw.observeAccounts().map { list ->
-            // 逐条兜住：坏的这一条跳过，同平台其他账号照常显示，也不能让 Flow 终止（见 decryptOrNull）
-            list.mapNotNull { decryptOrNull { decryptBaidu(raw, cipher, it) } }
-        }.catch { emit(emptyList()) }
-        override suspend fun getAccounts(): List<BaiduAccountEntity> = decryptOrNull {
-            // ★ 逐行兜住：多账号下某一条读不出来只跳过那一条，不能把同平台其他账号一起丢掉
-            raw.getAccounts().mapNotNull { decryptOrNull { decryptBaidu(raw, cipher, it) } }
-        } ?: emptyList()
-        override suspend fun setPrimary(id: String) = raw.setPrimary(id)
-        override suspend fun updateRemark(id: String, remark: String) = raw.updateRemark(id, remark)
-        override suspend fun deleteById(id: String) = raw.deleteById(id)
-        override suspend fun clear() = raw.clear()
-    }
-
     fun c139(raw: C139AccountDao, cipher: CredentialCipher): C139AccountDao = object : C139AccountDao {
         override fun observeAccount(): Flow<C139AccountEntity?> = raw.observeAccount().map { value ->
             // 单条失败只让这次 emit 为 null，**不能让 Flow 终止**（见 decryptOrNull）
@@ -372,13 +349,6 @@ internal object SecureAccountDaos {
     private suspend fun decryptUc(raw: UCAccountDao, cipher: CredentialCipher, stored: UCAccountEntity): UCAccountEntity =
         withContext(Dispatchers.IO) {
             val plain = stored.copy(cookie = cipher.decrypt(stored.cookie, "uc.cookie"))
-            if (cipher.isEncrypted(stored.cookie)) raw.upsert(plain)
-            plain
-        }
-
-    private suspend fun decryptBaidu(raw: BaiduAccountDao, cipher: CredentialCipher, stored: BaiduAccountEntity): BaiduAccountEntity =
-        withContext(Dispatchers.IO) {
-            val plain = stored.copy(cookie = cipher.decrypt(stored.cookie, "baidu.cookie"))
             if (cipher.isEncrypted(stored.cookie)) raw.upsert(plain)
             plain
         }

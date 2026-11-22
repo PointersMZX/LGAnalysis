@@ -49,7 +49,7 @@ class MultiAccountViewModel(
     /**
      * 准备「添加账号」：先清一次该平台的**JCEF 登录态**，上层随后打开该平台的登录页。
      *
-     * ★ 不清的话，网页登录型平台（夸克 / UC / 百度 / 139 / 123 / 115 / 迅雷网页登录）的登录页
+     * ★ 不清的话，网页登录型平台（夸克 / UC / 139 / 123 / 115 / 迅雷网页登录）的登录页
      *   会把内嵌浏览器里已有的登录态自动检测出来并保存 —— 于是「添加账号」加进来的还是同一个账号。
      * ★ 必须**等待**清理完成再开登录页（且不能阻塞 EDT，CEF 回调要靠 EDT 上的 timer 泵动）：
      *   旧实现在点击时同步等 3 秒，正好卡死回调泵，表现为「加第二个账号时登录页打不开」。
@@ -78,7 +78,6 @@ class MultiAccountViewModel(
         DownloadPlatform.QUARK -> listOf("pan.quark.cn", "quark.cn")
         DownloadPlatform.UC -> listOf("drive.uc.cn", "uc.cn")
         DownloadPlatform.XUNLEI -> listOf("pan.xunlei.com", "xunlei.com")
-        DownloadPlatform.BAIDU -> listOf("pan.baidu.com", "yun.baidu.com", "baidu.com")
         DownloadPlatform.C139 -> listOf("yun.139.com", "139.com")
         DownloadPlatform.PAN123 -> listOf("www.123pan.com", "123pan.com")
         DownloadPlatform.PAN115 -> listOf("115.com", "115cdn.com")

@@ -84,7 +84,7 @@ private data class RiskyChange(
 private enum class MultiAccountRisk(val title: String, val message: String) {
     MULTI_ACCOUNT(
         "开启「多账号下载」？",
-        "请只登录你自己的账号。同一网络下频繁切换多个账号取链，部分网盘（尤其百度、夸克）" +
+        "请只登录你自己的账号。同一网络下频繁切换多个账号取链，部分网盘（尤其夸克）" +
             "可能触发风控：出现验证码、临时限流，甚至短期限制账号下载。功能仍在实验阶段，" +
             "遇到异常可随时关闭。"
     ),

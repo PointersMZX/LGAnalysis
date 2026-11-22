@@ -1,7 +1,5 @@
 package com.lg.analysis.data.backup
 
-import com.lg.analysis.data.db.BaiduAccountDao
-import com.lg.analysis.data.db.BaiduAccountEntity
 import com.lg.analysis.data.db.C139AccountDao
 import com.lg.analysis.data.db.C139AccountEntity
 import com.lg.analysis.data.db.GuangYaAccountDao
@@ -35,14 +33,13 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 认证信息备份：把已登录的网盘（夸克/UC/迅雷/百度/139/123/115/光鸭/蓝奏云优享版/蓝奏云）与
+ * 认证信息备份：把已登录的网盘（夸克/UC/迅雷/139/123/115/光鸭/蓝奏云优享版/蓝奏云）与
  * 视频解析平台（哔哩哔哩/小红书/Pixiv 等）的凭证打包为 JSON，可导出到文件并在另一台设备导入恢复。
  */
 class AuthBackupManager(
     private val quarkDao: QuarkAccountDao,
     private val ucDao: UCAccountDao,
     private val xunleiDao: XunleiAccountDao,
-    private val baiduDao: BaiduAccountDao,
     private val c139Dao: C139AccountDao,
     private val pan123Dao: Pan123AccountDao,
     private val pan115Dao: Pan115AccountDao,
@@ -111,15 +108,6 @@ class AuthBackupManager(
                     // 登录方式必须一起备份：网页登录的 token 只能用网页 OAuth 客户端刷新，
                     // 丢了它恢复后一刷新就失效（老备份没有这个字段，导入时按空串=App 通道处理）
                     .put("authType", a.authType)
-                    .put("updatedAt", a.updatedAt)
-            )
-        }
-        baiduDao.getAccount()?.let { a ->
-            if (!onlyLoggedIn || a.cookie.isNotBlank()) accounts.put(
-                JSONObject()
-                    .put("platform", "baidu")
-                    .put("cookie", a.cookie)
-                    .put("nickname", a.nickname)
                     .put("updatedAt", a.updatedAt)
             )
         }
@@ -299,18 +287,6 @@ class AuthBackupManager(
                                 captchaToken = obj.optString("captchaToken"),
                                 nickname = obj.optString("nickname"),
                                 authType = obj.optString("authType"),
-                                updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
-                            )
-                        ); count++
-                    }
-                }
-                "baidu" -> {
-                    val c = obj.optString("cookie")
-                    if (c.isNotBlank()) {
-                        baiduDao.upsert(
-                            BaiduAccountEntity(
-                                id = "baidu", cookie = c,
-                                nickname = obj.optString("nickname"),
                                 updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                             )
                         ); count++

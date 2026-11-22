@@ -104,7 +104,6 @@ object ClipboardLinkController {
         SharePlatform.QUARK -> "夸克"
         SharePlatform.UC -> "UC"
         SharePlatform.XUNLEI -> "迅雷"
-        SharePlatform.BAIDU -> "百度"
         SharePlatform.C139 -> "139"
         SharePlatform.PAN123 -> "123"
         SharePlatform.PAN115 -> "115"

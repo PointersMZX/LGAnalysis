@@ -10,7 +10,6 @@ object DownloadPlatform {
     const val QUARK = "quark"
     const val UC = "uc"
     const val XUNLEI = "xunlei"
-    const val BAIDU = "baidu"
     const val C139 = "c139"
     const val PAN123 = "pan123"
     const val PAN115 = "pan115"

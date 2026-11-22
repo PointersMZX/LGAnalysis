@@ -134,7 +134,7 @@ fun MultiAccountDownloadScreen(onBack: () -> Unit, modifier: Modifier = Modifier
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "单文件多源分片：同一个文件用多个账号各取一条直链，分片轮流交给不同直链下载，" +
-                            "真正提速单个大文件；目前只对夸克 / UC / 迅雷 / 百度生效，其他平台仍按单源下载。",
+                            "真正提速单个大文件；目前只对夸克 / UC / 迅雷生效，其他平台仍按单源下载。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -250,14 +250,14 @@ private enum class SwitchRisk(val title: String, val message: String) {
     // 参数顺序 = (title, message)
     MULTI_ACCOUNT(
         "开启「多账号下载」？",
-        "请只登录你自己的账号。同一网络下频繁切换多个账号取链，部分网盘（尤其百度、夸克）" +
+        "请只登录你自己的账号。同一网络下频繁切换多个账号取链，部分网盘（尤其夸克）" +
             "可能触发风控：出现验证码、临时限流，甚至短期限制账号下载。功能仍在实验阶段，" +
             "遇到异常可随时关闭。"
     ),
     MULTI_SOURCE(
         "开启「单文件多源分片」？",
         "同一个文件会被多个账号同时拉取，比多账号下载更容易触发风控；可能出现分片失败率上升、" +
-            "下载变慢或账号被临时限制。目前只支持夸克 / UC / 迅雷 / 百度。功能仍在实验阶段，" +
+            "下载变慢或账号被临时限制。目前只支持夸克 / UC / 迅雷。功能仍在实验阶段，" +
             "请自行评估风险。"
     )
 }

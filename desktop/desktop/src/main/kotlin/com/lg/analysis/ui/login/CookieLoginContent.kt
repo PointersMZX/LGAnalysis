@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 /**
  * 桌面版 Cookie 粘贴登录通用界面：
  * 桌面无 WebView，登录流程改为「系统浏览器登录 → 复制 Cookie → 粘贴保存」。
- * 夸克 / UC / 百度 / 139 四个平台共用。
+ * 夸克 / UC / 139 平台共用。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

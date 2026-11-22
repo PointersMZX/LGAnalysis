@@ -104,7 +104,6 @@ import com.lg.analysis.data.download.ChunkDownloader
 import com.lg.analysis.data.download.DownloadManager
 import com.lg.analysis.data.download.DownloadPlatform
 import com.lg.analysis.data.backup.AuthBackupManager
-import com.lg.analysis.data.network.BaiduApi
 import com.lg.analysis.data.network.C139Api
 import com.lg.analysis.data.network.C139DeviceInfo
 import com.lg.analysis.data.network.GitHubApi
@@ -124,8 +123,6 @@ import com.lg.analysis.data.prefs.SettingsRepository
 import com.lg.analysis.util.MiscPrefs
 import com.lg.analysis.data.update.UpdateChecker
 import com.lg.analysis.data.repository.AccountDirectory
-import com.lg.analysis.data.repository.BaiduAccountRepository
-import com.lg.analysis.data.repository.BaiduResolveRepository
 import com.lg.analysis.data.repository.C139AccountRepository
 import com.lg.analysis.data.repository.C139ResolveRepository
 import com.lg.analysis.data.repository.GuangYaAccountRepository
@@ -146,7 +143,6 @@ import com.lg.analysis.data.repository.XunleiAccountRepository
 import com.lg.analysis.data.repository.XunleiResolveRepository
 import com.lg.analysis.data.repository.VideoAccountRepository
 import com.lg.analysis.data.repository.VideoParseRepository
-import com.lg.analysis.ui.login.BaiduLoginScreen
 import com.lg.analysis.ui.login.C139LoginScreen
 import com.lg.analysis.ui.login.GuangYaLoginScreen
 import com.lg.analysis.ui.login.ILanzouLoginScreen
@@ -174,8 +170,6 @@ import com.lg.analysis.ui.screens.ResolveScreen
 import com.lg.analysis.ui.screens.SettingsScreen
 import com.lg.analysis.ui.screens.ThemeScreen
 import com.lg.analysis.ui.screens.UpdateSheet
-import com.lg.analysis.ui.viewmodel.BaiduAccountViewModel
-import com.lg.analysis.ui.viewmodel.BaiduCloudViewModel
 import com.lg.analysis.ui.viewmodel.BookmarkViewModel
 import com.lg.analysis.ui.viewmodel.C139AccountViewModel
 import com.lg.analysis.ui.viewmodel.C139CloudViewModel
@@ -279,7 +273,6 @@ fun MainScreen(
     var showXunleiVerify by rememberSaveable { mutableStateOf(false) }
     var xunleiVerifyUrl by rememberSaveable { mutableStateOf("") }
     var xunleiVerifyDeviceId by rememberSaveable { mutableStateOf("") }
-    var showBaiduLogin by rememberSaveable { mutableStateOf(false) }
     var showC139Login by rememberSaveable { mutableStateOf(false) }
     var showPan123Login by rememberSaveable { mutableStateOf(false) }
     var showPan115Login by rememberSaveable { mutableStateOf(false) }
@@ -368,7 +361,6 @@ fun MainScreen(
     val api = remember { QuarkApi() }
     val ucApi = remember { UCApi() }
     val xunleiApi = remember { XunleiApi() }
-    val baiduApi = remember { BaiduApi() }
     val appContext = context.applicationContext
     val c139Api = remember(appContext) {
         C139Api(deviceInfoProvider = { C139DeviceInfo.from(appContext) })
@@ -389,9 +381,6 @@ fun MainScreen(
     }
     val xunleiRepository = remember {
         XunleiAccountRepository(db.xunleiAccountDao(), xunleiApi)
-    }
-    val baiduRepository = remember {
-        BaiduAccountRepository(db.baiduAccountDao(), baiduApi)
     }
     val c139Repository = remember {
         C139AccountRepository(db.c139AccountDao())
@@ -419,7 +408,6 @@ fun MainScreen(
             db.quarkAccountDao(),
             db.ucAccountDao(),
             db.xunleiAccountDao(),
-            db.baiduAccountDao(),
             db.c139AccountDao(),
             db.pan123AccountDao(),
             db.pan115AccountDao(),
@@ -500,9 +488,6 @@ fun MainScreen(
     val xunleiViewModel: XunleiAccountViewModel = viewModel(
         factory = XunleiAccountViewModel.Factory(xunleiRepository)
     )
-    val baiduViewModel: BaiduAccountViewModel = viewModel(
-        factory = BaiduAccountViewModel.Factory(baiduRepository)
-    )
     val c139ViewModel: C139AccountViewModel = viewModel(
         factory = C139AccountViewModel.Factory(c139Repository)
     )
@@ -538,7 +523,6 @@ fun MainScreen(
     val quarkLoginState = remember { repository.observeAccount().map { it != null } }
     val ucLoginState = remember { ucRepository.observeAccount().map { it != null } }
     val xunleiLoginState = remember { xunleiRepository.observeAccount().map { it != null } }
-    val baiduLoginState = remember { baiduRepository.observeAccount().map { it != null } }
     val c139LoginState = remember { c139Repository.observeAccount().map { it != null } }
     val pan123LoginState = remember { pan123Repository.observeAccount().map { it != null } }
     val pan115LoginState = remember { pan115Repository.observeAccount().map { it != null } }
@@ -586,15 +570,6 @@ fun MainScreen(
             { xunleiRepository.getAccount()?.captchaToken },
             downloadManager,
             loginState = xunleiLoginState
-        )
-    )
-    // 百度网盘云盘浏览：点击已登录的百度卡片打开（cookie 从数据库读取）
-    val baiduCloudViewModel: BaiduCloudViewModel = viewModel(
-        factory = BaiduCloudViewModel.Factory(
-            baiduApi,
-            { baiduRepository.getAccount()?.cookie },
-            downloadManager,
-            loginState = baiduLoginState
         )
     )
     // 139 网盘云盘浏览：点击已登录的 139 卡片打开（cookie 从数据库读取）
@@ -660,7 +635,6 @@ fun MainScreen(
             { xunleiRepository.getAccount()?.accessToken },
             { xunleiRepository.getAccount()?.deviceId },
             { xunleiRepository.getAccount()?.captchaToken },
-            baiduApi, { baiduRepository.getAccount()?.cookie },
             c139Api, { c139Repository.getAccount()?.cookie },
             pan123Api, { pan123Repository.getAccount()?.accessToken },
             pan115Api, { pan115Repository.getAccount()?.cookie },
@@ -688,9 +662,6 @@ fun MainScreen(
                 xunleiRepository.getAccounts().firstOrNull { it.accessToken == token }
             }
         )
-    }
-    val baiduResolveRepository = remember {
-        BaiduResolveRepository(baiduApi)
     }
     val c139ResolveRepository = remember {
         C139ResolveRepository(c139Api)
@@ -729,8 +700,6 @@ fun MainScreen(
             UCResolveRepository(ucApi),
             xunleiRepository,
             xunleiResolveRepository,
-            baiduRepository,
-            baiduResolveRepository,
             c139Repository,
             c139ResolveRepository,
             pan123Repository,
@@ -765,7 +734,6 @@ fun MainScreen(
     val quarkAccount by viewModel.quarkAccount.collectAsState()
     val ucAccount by ucViewModel.ucAccount.collectAsState()
     val xunleiAccount by xunleiViewModel.xunleiAccount.collectAsState()
-    val baiduAccount by baiduViewModel.baiduAccount.collectAsState()
     val c139Account by c139ViewModel.c139Account.collectAsState()
     val pan123Account by pan123ViewModel.pan123Account.collectAsState()
     val pan115Account by pan115ViewModel.pan115Account.collectAsState()
@@ -894,15 +862,6 @@ fun MainScreen(
         return
     }
 
-    // 百度登录页：全屏覆盖（WebView 登录提取 Cookie）
-    if (showBaiduLogin) {
-        BaiduLoginScreen(
-            viewModel = baiduViewModel,
-            onBack = { showBaiduLogin = false },
-            onSaved = { showBaiduLogin = false }
-        )
-        return
-    }
 
     // 139 登录页：全屏覆盖（WebView 登录提取 Cookie）
     if (showC139Login) {
@@ -1171,7 +1130,6 @@ fun MainScreen(
                                     resolveViewModel,
                                     quarkCloudViewModel,
                                     xunleiCloudViewModel,
-                                    baiduCloudViewModel,
                                     c139CloudViewModel,
                                     ucCloudViewModel,
                                     pan123CloudViewModel,
@@ -1188,7 +1146,6 @@ fun MainScreen(
                                     quarkAccount = quarkAccount,
                                     ucAccount = ucAccount,
                                     xunleiAccount = xunleiAccount,
-                                    baiduAccount = baiduAccount,
                                     c139Account = c139Account,
                                     pan123Account = pan123Account,
                                     pan115Account = pan115Account,
@@ -1198,7 +1155,6 @@ fun MainScreen(
                                     quarkCloudViewModel = quarkCloudViewModel,
                                     ucCloudViewModel = ucCloudViewModel,
                                     xunleiCloudViewModel = xunleiCloudViewModel,
-                                    baiduCloudViewModel = baiduCloudViewModel,
                                     c139CloudViewModel = c139CloudViewModel,
                                     pan123CloudViewModel = pan123CloudViewModel,
                                     pan115CloudViewModel = pan115CloudViewModel,
@@ -1227,9 +1183,6 @@ fun MainScreen(
                                                 xunleiViewModel.beginAddAccount(); showXunleiLogin = true
                                             }
 
-                                            DownloadPlatform.BAIDU -> {
-                                                baiduViewModel.beginAddAccount(); showBaiduLogin = true
-                                            }
 
                                             DownloadPlatform.C139 -> {
                                                 c139ViewModel.beginAddAccount(); showC139Login = true
@@ -1260,7 +1213,6 @@ fun MainScreen(
                                     onDownloadStarted = { currentTab = MainTab.Download },
                                     onUCLogin = { showUCLogin = true },
                                     onXunleiLogin = { showXunleiLogin = true },
-                                    onBaiduLogin = { showBaiduLogin = true },
                                     onC139Login = { showC139Login = true },
                                     onPan123Login = { showPan123Login = true },
                                     onPan115Login = { showPan115Login = true },

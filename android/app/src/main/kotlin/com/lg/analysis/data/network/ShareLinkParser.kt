@@ -29,7 +29,6 @@ enum class SharePlatform(val displayName: String) {
     QUARK("夸克网盘"),
     UC("UC 网盘"),
     XUNLEI("迅雷网盘"),
-    BAIDU("百度网盘"),
     C139("139 网盘"),
     PAN123("123云盘"),
     PAN115("115网盘"),
@@ -58,7 +57,6 @@ object ShareLinkParser {
     private val quarkShareIdRegex = Regex("""pan\.quark\.cn/s/([A-Za-z0-9]+)""", RegexOption.IGNORE_CASE)
     private val ucShareIdRegex = Regex("""drive\.uc\.cn/s/([A-Za-z0-9]+)""", RegexOption.IGNORE_CASE)
     private val xunleiShareIdRegex = Regex("""pan\.xunlei\.com/s/([A-Za-z0-9_-]+)""", RegexOption.IGNORE_CASE)
-    private val baiduShareIdRegex = Regex("""pan\.baidu\.com/s/(1[A-Za-z0-9_-]+)""", RegexOption.IGNORE_CASE)
     private val c139ShareIdRegex = Regex("""yun\.139\.com/shareweb/.*?/w/i/([A-Za-z0-9_-]+)""", RegexOption.IGNORE_CASE)
     // 123 云盘分享链接（抓包 + alist 实践综合，文档 §4.1）：
     // - https://www.123pan.com/s/<ShareKey> / https://www.123865.com/s/<ShareKey>
@@ -120,14 +118,6 @@ object ShareLinkParser {
             val pwd = pwdInUrlRegex.find(url)?.groupValues?.getOrNull(1)
                 ?: pwdInTextRegex.find(text)?.groupValues?.getOrNull(1)
             return ParsedShare(shareId = sid, pwd = pwd, platform = SharePlatform.XUNLEI)
-        }
-        // 百度链接：https://pan.baidu.com/s/1xxxxx?pwd=xxxx
-        baiduShareIdRegex.find(url)?.groupValues?.getOrNull(1)?.let { sid ->
-            // 百度 surl 不包含开头的 "1"（verify/list 接口用 1 后面的部分）
-            val surl = sid.removePrefix("1")
-            val pwd = pwdInUrlRegex.find(url)?.groupValues?.getOrNull(1)
-                ?: pwdInTextRegex.find(text)?.groupValues?.getOrNull(1)
-            return ParsedShare(shareId = surl, pwd = pwd, platform = SharePlatform.BAIDU)
         }
         // 139（和彩云）链接：https://yun.139.com/shareweb/#/w/i/{linkID} 提取码 xxxx
         c139ShareIdRegex.find(url)?.groupValues?.getOrNull(1)?.let { sid ->

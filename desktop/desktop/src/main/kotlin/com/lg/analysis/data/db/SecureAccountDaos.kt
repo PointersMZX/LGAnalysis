@@ -53,25 +53,6 @@ internal object SecureAccountDaos {
         override suspend fun clear() = raw.clear()
     }
 
-    fun baidu(raw: BaiduAccountDao, cipher: CredentialCipher): BaiduAccountDao = object : BaiduAccountDao {
-        override fun observeAccount(): Flow<BaiduAccountEntity?> = raw.observeAccount().map { value ->
-            value?.let { decryptBaidu(raw, cipher, it) }
-        }
-        override suspend fun upsert(account: BaiduAccountEntity) = withContext(Dispatchers.IO) {
-            raw.upsert(encryptBaidu(cipher, account))
-        }
-        override fun observeAccounts(): Flow<List<BaiduAccountEntity>> = raw.observeAccounts().map { list ->
-            list.mapNotNull { decryptBaidu(raw, cipher, it) }
-        }
-        override suspend fun getAccount(): BaiduAccountEntity? = raw.getAccount()?.let { decryptBaidu(raw, cipher, it) }
-        override suspend fun getAccounts(): List<BaiduAccountEntity> =
-            raw.getAccounts().mapNotNull { decryptBaidu(raw, cipher, it) }
-        override suspend fun setPrimary(id: String) = raw.setPrimary(id)
-        override suspend fun updateRemark(id: String, remark: String) = raw.updateRemark(id, remark)
-        override suspend fun deleteById(id: String) = raw.deleteById(id)
-        override suspend fun clear() = raw.clear()
-    }
-
     fun c139(raw: C139AccountDao, cipher: CredentialCipher): C139AccountDao = object : C139AccountDao {
         override fun observeAccount(): Flow<C139AccountEntity?> = raw.observeAccount().map { value ->
             value?.let { decryptC139(raw, cipher, it) }
@@ -223,15 +204,6 @@ internal object SecureAccountDaos {
             }
         }
 
-    private suspend fun decryptBaidu(raw: BaiduAccountDao, cipher: CredentialCipher, stored: BaiduAccountEntity): BaiduAccountEntity? =
-        withContext(Dispatchers.IO) {
-            decryptOrNull {
-                val plain = stored.copy(cookie = cipher.decrypt(stored.cookie, "baidu.cookie"))
-                if (!cipher.isEncrypted(stored.cookie)) raw.upsert(encryptBaidu(cipher, plain))
-                plain
-            }
-        }
-
     private suspend fun decryptC139(raw: C139AccountDao, cipher: CredentialCipher, stored: C139AccountEntity): C139AccountEntity? =
         withContext(Dispatchers.IO) {
             decryptOrNull {
@@ -361,8 +333,6 @@ internal object SecureAccountDaos {
         value.copy(cookie = cipher.encrypt(value.cookie, "quark.cookie"))
     private fun encryptUc(cipher: CredentialCipher, value: UCAccountEntity) =
         value.copy(cookie = cipher.encrypt(value.cookie, "uc.cookie"))
-    private fun encryptBaidu(cipher: CredentialCipher, value: BaiduAccountEntity) =
-        value.copy(cookie = cipher.encrypt(value.cookie, "baidu.cookie"))
     private fun encryptC139(cipher: CredentialCipher, value: C139AccountEntity) = value.copy(
         cookie = cipher.encrypt(value.cookie, "c139.cookie"),
         authorization = cipher.encrypt(value.authorization, "c139.authorization")

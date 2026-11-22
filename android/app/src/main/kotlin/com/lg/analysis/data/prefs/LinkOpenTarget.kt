@@ -38,7 +38,6 @@ enum class LinkOpenTarget(
     QUARK("com.lg.analysis.link.QuarkLink", "夸克网盘", "pan.quark.cn/s/…"),
     UC("com.lg.analysis.link.UcLink", "UC 网盘", "drive.uc.cn/s/…"),
     XUNLEI("com.lg.analysis.link.XunleiLink", "迅雷网盘", "pan.xunlei.com/s/…"),
-    BAIDU("com.lg.analysis.link.BaiduLink", "百度网盘", "pan.baidu.com/s/…"),
     C139("com.lg.analysis.link.C139Link", "139（和彩云）", "yun.139.com/shareweb/…"),
     PAN123("com.lg.analysis.link.Pan123Link", "123 云盘", "www.123pan.com/s/…"),
     PAN115("com.lg.analysis.link.Pan115Link", "115 网盘", "115.com/s/…"),

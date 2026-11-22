@@ -41,7 +41,6 @@ class AccountDirectory(private val db: AppDatabase) {
         DownloadPlatform.QUARK -> db.quarkAccountDao().observeAccounts()
         DownloadPlatform.UC -> db.ucAccountDao().observeAccounts()
         DownloadPlatform.XUNLEI -> db.xunleiAccountDao().observeAccounts()
-        DownloadPlatform.BAIDU -> db.baiduAccountDao().observeAccounts()
         DownloadPlatform.C139 -> db.c139AccountDao().observeAccounts()
         DownloadPlatform.PAN123 -> db.pan123AccountDao().observeAccounts()
         DownloadPlatform.PAN115 -> db.pan115AccountDao().observeAccounts()
@@ -56,7 +55,6 @@ class AccountDirectory(private val db: AppDatabase) {
         DownloadPlatform.QUARK -> db.quarkAccountDao().getAccounts()
         DownloadPlatform.UC -> db.ucAccountDao().getAccounts()
         DownloadPlatform.XUNLEI -> db.xunleiAccountDao().getAccounts()
-        DownloadPlatform.BAIDU -> db.baiduAccountDao().getAccounts()
         DownloadPlatform.C139 -> db.c139AccountDao().getAccounts()
         DownloadPlatform.PAN123 -> db.pan123AccountDao().getAccounts()
         DownloadPlatform.PAN115 -> db.pan115AccountDao().getAccounts()
@@ -106,10 +104,6 @@ class AccountDirectory(private val db: AppDatabase) {
         }
 
         DownloadPlatform.XUNLEI -> db.xunleiAccountDao().let { d ->
-            WriteOps({ d.setPrimary(it) }, { id, r -> d.updateRemark(id, r) }, { d.deleteById(it) })
-        }
-
-        DownloadPlatform.BAIDU -> db.baiduAccountDao().let { d ->
             WriteOps({ d.setPrimary(it) }, { id, r -> d.updateRemark(id, r) }, { d.deleteById(it) })
         }
 

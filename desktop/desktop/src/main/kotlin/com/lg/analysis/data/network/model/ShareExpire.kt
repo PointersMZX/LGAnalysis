@@ -11,7 +11,6 @@ package com.lg.analysis.data.network.model
  * | 平台 | 接口字段 | 真实语义 | 转换 |
  * |---|---|---|---|
  * | 139 | `period` | 天数；永久 = **不传该字段** | [daysOrNull] |
- * | 百度 | `period` | 0/1/7/30；0 = 永久 | [baiduPeriod] |
  * | 123 | `expiration` | 绝对 ISO 时间串（now + 天数）；永久 = 2099 哨兵 | [daysOrNull] |
  * | 迅雷 | `expiration_days` | **字符串** "-1"/"1"/"7"/"30"；-1 = 永久 | [xunleiDays] |
  * | 夸克 / UC | `expired_type` | 取值恰好等于中性码本身，原值直传 | 无 |
@@ -49,11 +48,6 @@ object ShareExpire {
         FOREVER -> null
         else -> throw IllegalArgumentException("未知的分享有效期代码：$expiredType")
     }
-
-    /**
-     * 中性码 → 百度 `period`（0 = 永久有效）。
-     */
-    fun baiduPeriod(expiredType: Int): Int = daysOrNull(expiredType) ?: 0
 
     /**
      * 中性码 → 迅雷 `expiration_days`（**字符串**，-1 = 永久有效）。

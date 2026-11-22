@@ -239,12 +239,6 @@ class SettingsRepository(context: Context) {
             prefs.edit().putBoolean("ignore_ssl_cert", value).apply()
         }
 
-    /** 百度网盘大文件限速提示：是否已选择「不再显示」 */
-    var baiduLimitHintDismissed: Boolean
-        get() = prefs.getBoolean("baidu_limit_hint_dismissed", false)
-        set(value) {
-            prefs.edit().putBoolean("baidu_limit_hint_dismissed", value).apply()
-        }
 
     /** 深色模式：0=跟随系统，1=浅色，2=深色 */
     var darkMode: Int
@@ -327,7 +321,7 @@ class SettingsRepository(context: Context) {
      * 单文件多源分片（**实验性**，代号 C2）：默认关，**依赖 [multiAccountDownload]**。
      *
      * 开启后，同一个文件用多个账号各取一条直链，分片轮流交给不同直链下载（真正提速单个大文件）。
-     * 目前只覆盖夸克 / UC / 迅雷 / 百度；其他平台即使开着也退回单源。
+     * 目前只覆盖夸克 / UC / 迅雷；其他平台即使开着也退回单源。
      * ★ 关掉 C1 时必须一起关掉它（设置页与读取处都按「C1 关 ⇒ C2 无效」处理），
      *   否则会出现「多账号下载关了、单文件还在多账号取链」的不一致状态。
      */

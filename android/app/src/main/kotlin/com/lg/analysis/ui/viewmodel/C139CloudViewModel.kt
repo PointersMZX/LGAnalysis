@@ -61,7 +61,7 @@ sealed interface C139CloudUiState {
 }
 
 /**
- * 139 网盘（和彩云）云盘浏览 ViewModel（参考百度/夸克云盘）：
+ * 139 网盘（和彩云）云盘浏览 ViewModel（参考夸克云盘）：
  * - 目录浏览（根/子目录/面包屑回退）+ 下拉刷新
  * - 文件操作：下载 / 重命名 / 移动 / 创建分享 / 删除 + 长按多选批量
  * 认证走 Cookie（内部提取 authorization），目录用 fileId（根"/"），文件标识 fileId。

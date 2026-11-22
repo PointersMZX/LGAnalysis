@@ -512,7 +512,7 @@ private const val GUEST_COOKIE_BASELINE_DELAY_MS = 2_500L
 /**
  * 把页面自带的 viewport 覆盖成**桌面宽度**，并放开缩放。
  *
- * ★ 抄的是百度网盘登录页那套（`BaiduLoginScreen` 的 `onPageFinished`）：有些登录页把自己的 viewport
+ * ★ 参考网页登录页在 `onPageFinished` 注入 viewport 修正的做法：有些登录页把自己的 viewport
  *   钉死成 `maximum-scale=1, user-scalable=no`，WebView 的 `setSupportZoom` 就完全失效；而它们的表单
  *   又是**固定宽度容器**，比手机屏幕宽的部分会被 `overflow-x: hidden` 直接裁掉 —— 既缩不了也滚不到。
  *   覆盖成桌面宽度后，页面按桌面布局渲染（小红书还会因此从「只有继续按钮」的窄屏变体切到桌面双栏

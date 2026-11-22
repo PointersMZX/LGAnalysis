@@ -645,13 +645,12 @@ internal fun ShareResultDialog(
     info: com.lg.analysis.data.network.model.ShareInfo,
     onDismiss: () -> Unit
 ) {
-    // 拼接分享文案（按平台区分：139 / 123 / UC / 迅雷 / 百度 / 115 / 光鸭 / 蓝奏系 / 夸克）
+    // 拼接分享文案（按平台区分：139 / 123 / UC / 迅雷 / 115 / 光鸭 / 蓝奏系 / 夸克）
     val platformName = when {
         info.shareUrl.contains("139.com") -> "139网盘"
         info.shareUrl.contains("123pan") || info.shareUrl.contains("123865") -> "123云盘"
         info.shareUrl.contains("uc.cn") -> "UC网盘"
         info.shareUrl.contains("xunlei.com") -> "迅雷网盘"
-        info.shareUrl.contains("baidu.com") -> "百度网盘"
         info.shareUrl.contains("115") -> "115网盘"
         info.shareUrl.contains("guangyapan") -> "光鸭云盘"
         // 注意：ilanzou 域名里含 "lanzou"，必须先判优享版再判蓝奏云
