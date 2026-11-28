@@ -537,7 +537,7 @@ private fun CardIcon(icon: ImageVector) {
     }
 }
 
-/** 安卓版仓库入口卡片 */
+/** 项目仓库入口卡片 */
 @Composable
 private fun GitHubCard() {
     Card(
@@ -573,7 +573,7 @@ private fun GitHubCard() {
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "安卓版仓库",
+                    text = "项目仓库",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium
                 )
